@@ -27,3 +27,9 @@ test-results/
 .DS_Store
 .idea/
 .vscode/
+
+# Firebase Hosting y credenciales temporales
+.firebase/
+gha-creds-*.json
+*firebase-adminsdk*.json
+service-account*.json

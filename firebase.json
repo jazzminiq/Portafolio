@@ -1,0 +1,8 @@
+{
+  "hosting": {
+    "site": "portafolio-jazmin",
+    "public": "dist",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "art/woman.webp"],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }]
+  }
+}
