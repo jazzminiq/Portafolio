@@ -1,0 +1,29 @@
+# Dependencias, compilación y cachés
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+*.log
+
+# Herramientas y resultados de pruebas
+.tools/
+.qa/
+coverage/
+playwright-report/
+test-results/
+
+# Originales, propuestas y vídeos de revisión
+/preproduccion/
+# Ilustración anterior, reemplazada por bob.webp
+/public/art/woman.webp
+
+# Configuración y credenciales locales
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+.DS_Store
+.idea/
+.vscode/
