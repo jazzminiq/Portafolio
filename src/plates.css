@@ -792,7 +792,7 @@ article details p {
     transparent calc(114% * var(--iris))
   );
 }
-.shop {
+.valle-de-mala {
   mask-image: radial-gradient(
     ellipse farthest-corner at 74% 57%,
     black calc(146% * var(--arrive) - 43%),

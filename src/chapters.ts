@@ -18,8 +18,8 @@ export function chapters(lang: Lang): Chapter[] {
     l = language[lang];
   return [
     {
-      art: "shop",
-      place: l.chapter + " · Barcelona, 1945",
+      art: "valle-de-mala",
+      place: l.chapter + " · " + l.date,
       heading: l.headline,
       body: l.story,
       action: l.about,

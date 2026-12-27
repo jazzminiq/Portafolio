@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as T from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import { envelope, modelAt, passage, ramp, type Frame } from "./motion";
 import { Atlas } from "./Atlas";
@@ -18,27 +17,19 @@ type Props = {
 // The source plate is 1672 x 941, with a horizon at y=775.
 const inkVertex = `
 varying vec3 source;
-varying float vault;
 void main(){
   vec4 world=modelMatrix*vec4(position,1.);
   source=world.xyz;
-  vault=abs(modelMatrix[3].z+1000.)<.1?1.:0.;
   gl_Position=projectionMatrix*viewMatrix*world;
 }`;
 const inkFragment = `
-uniform sampler2D plate, beyond;
-uniform float time;
+uniform sampler2D plate;
 uniform float advance;
 varying vec3 source;
-varying float vault;
-float lamp(vec2 p, vec2 center, float radius) {
-  vec2 v=(p-center)/radius;
-  return exp(-dot(v,v))*(.70+.14*sin(time*3.1+center.x)+.07*sin(time*8.7));
-}
 void main(){
   vec2 p=vec2(836.,775.)+vec2(source.x,-source.y)*1000./(-source.z);
   vec2 tex=vec2(p.x/1672.,1.-p.y/941.);
-  vec3 base=mix(texture2D(plate,tex).rgb,texture2D(beyond,tex).rgb,smoothstep(1001.,1095.,-source.z));
+  vec3 base=texture2D(plate,tex).rgb;
   // Reinstate engraved stone joints on surfaces revealed by the travelling camera.
   vec2 stone=vec2(source.x,source.z)/vec2(39.,21.);
   float row=floor(stone.y);
@@ -55,47 +46,26 @@ void main(){
     base=mix(base,cobble,.405*advance*nearEye);
     base*=1.-.18*paving*advance;
   }
-  if(vault>.5 && source.z < -1000.1){
-    // The original view has no information under the bridge. Continue
-    // the cross-hatched masonry around the inner curve of the arch.
-    vec2 pillar=vec2((source.x-22.)/168.,(source.y-108.)/57.);
-    float arc=atan(max(.0,pillar.y),pillar.x);
-    float along=arc*5.+max(0.,108.-source.y)/27.;
-    float course=(-source.z-1000.)/23.75;
-    float joint=step(.933,max(fract(course),fract(along+.5*mod(floor(course),2.))));
-    float grooves=sin(23.*along-41.*course)*sin(17.*along+13.*course);
-    float shade=.78+.14*cos(1.57*course)-.19*joint+.045*grooves;
-    vec2 block=vec2(.324+.032*sin(along*1.17),.19+.078*cos(course*1.32));
-    vec3 etching=texture2D(plate,block).rgb;
-    base=mix(vec3(.79,.627,.478),etching,.42)*shade;
-  }
-  float light=lamp(p,vec2(317.,339.),57.)+lamp(p,vec2(1297.,473.),44.)+
-    lamp(p,vec2(606.,625.),21.)+lamp(p,vec2(1099.,658.),22.)+lamp(p,vec2(968.,745.),41.);
   vec2 screen=gl_FragCoord.xy;
   float grain=fract(52.982*fract(dot(screen,vec2(.06711,.005837))));
   float hatch=sin(screen.x*.91+screen.y*1.43)*sin(screen.y*.29);
-  base+=vec3(.23,.113,.022)*light*(.55+advance)+(.025*grain-.0125+.014*hatch)*advance;
+  base+=(.025*grain-.0125+.014*hatch)*advance;
   gl_FragColor=vec4(base,1.);
 }`;
 
 function Street({ progress, ready }: Props) {
-  const { scene } = useLoader(GLTFLoader, "/art/pont.glb");
-  const bridge = (scene.children[0] as T.Mesh).geometry;
-  const [plate, portrait, beyond] = useLoader(T.TextureLoader, [
-    "/art/street.webp",
+  const [plate, portrait] = useLoader(T.TextureLoader, [
+    "/art/calle-portada.webp",
     "/art/bob.webp",
-    "/art/far.webp",
   ]);
-  plate.anisotropy = beyond.anisotropy = 4;
+  plate.anisotropy = 4;
   portrait.colorSpace = T.SRGBColorSpace;
   const uniforms = useMemo(
     () => ({
-      beyond: { value: beyond },
       plate: { value: plate },
-      time: { value: 0 },
       advance: { value: 0 },
     }),
-    [plate, beyond],
+    [plate],
   );
   const material = useMemo(
     () =>
@@ -143,7 +113,6 @@ function Street({ progress, ready }: Props) {
     mat[5] = 2000 / 941;
     mat[9] = (2 * (775 - 235 * ramp(0.13, 0.73, p))) / 941 - 1;
     eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
-    uniforms.time.value = t;
     uniforms.advance.value = ramp(0.03, 0.25, p);
     // Preserve ground contact as the figure walks away and the camera follows.
     const walking = ramp(0.18, 0.42, p);
@@ -171,7 +140,6 @@ function Street({ progress, ready }: Props) {
   });
   return (
     <group ref={street}>
-      <mesh position={[0, 0, -1000]} geometry={bridge} material={material} />
       <mesh position={[-180, 0, -3000]} rotation-y={PI / 2} material={material}>
         <planeGeometry args={[6000, 10000]} />
       </mesh>

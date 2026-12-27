@@ -101,7 +101,7 @@ export function Spread({
           <img
             src={"/art/" + item.art + ".webp"}
             decoding="async"
-            fetchPriority={item.art === "shop" ? "high" : "low"}
+            fetchPriority={item.art === "valle-de-mala" ? "high" : "low"}
             alt=""
           />
           {item.art === "city" && <Windows />}
