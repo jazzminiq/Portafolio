@@ -454,3 +454,22 @@ nav {
       radial-gradient(ellipse 35% 10% at 90% 95%, #ffebd1, transparent);
   }
 }
+
+.education {
+  list-style: none;
+  margin: 0 0 1.5em;
+  padding: 0;
+}
+.education li + li,
+.experience-highlights li + li {
+  margin-top: 0.9em;
+}
+.education li small {
+  display: block;
+  margin-top: 0.2em;
+}
+
+.experience-highlights {
+  margin: 0 0 1.5em;
+  padding-inline-start: 1.2em;
+}

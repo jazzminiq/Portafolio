@@ -115,6 +115,9 @@ export function useJourney(
             : ramp(i === 1 || i === 5 ? -0.216 : -0.255, -0.085, local)) *
           (1 - ramp(0.085, 0.196, local));
         copy.style.opacity = String(text);
+        if (layer.classList.contains("santa")) {
+          layer.style.setProperty("--album-opacity", String(text));
+        }
         copy.style.visibility = text < 0.05 ? "hidden" : "visible";
         copy.style.transform =
           "translate3d(0," + (1 - text) * (local > 0 ? -14 : 14) + "px,0)";

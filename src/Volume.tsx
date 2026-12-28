@@ -74,7 +74,7 @@ function binding(digital: boolean) {
   }
   c.textAlign = "center";
   c.font = "36px Georgia, serif";
-  c.fillText("E X   L I B R I S", 0, -310);
+  c.fillText(digital ? "E X   L I B R I S" : "M I   C A M I N O", 0, -310);
   c.font = "italic 201px Georgia,serif";
   c.fillText("JV", -12, 57);
   c.font = "44px Georgia,serif";
@@ -87,7 +87,7 @@ function binding(digital: boolean) {
   return texture;
 }
 
-function bookplate() {
+function bookplate(place: string) {
   const canvas = document.createElement("canvas");
   canvas.width = 640;
   canvas.height = 816;
@@ -110,7 +110,7 @@ function bookplate() {
   c.fillText("⚜", 0, 32);
   c.font = 'italic 73px "EB Garamond",Georgia,serif';
   c.fillStyle = "#46200d";
-  c.fillText("Barcelona", 0, 251);
+  c.fillText(place, 0, 251);
   return new T.CanvasTexture(canvas);
 }
 
@@ -203,8 +203,11 @@ export function Volume({
   studio: T.Texture;
   future: T.Texture;
 }) {
-  const stamp = useMemo(bookplate, []);
-  useEffect(() => () => stamp.dispose(), [stamp]);
+  const [mala, lima] = useMemo(() => [bookplate("Mala"), bookplate("Lima")], []);
+  useEffect(() => () => {
+    mala.dispose();
+    lima.dispose();
+  }, [mala, lima]);
   const covers = useMemo(() => [binding(false), binding(true)], []);
   useEffect(() => () => covers.forEach((tex) => tex.dispose()), [covers]);
   const print = useMemo(() => ({ plate: { value: studio } }), [studio]);
@@ -295,8 +298,8 @@ export function Volume({
           <meshBasicMaterial color="#e7c797" toneMapped={false} />
         </mesh>
       </group>
-      <Leaf stamp={stamp} frame={frame} delay={0.038} />
-      <Leaf stamp={stamp} frame={frame} delay={0.084} />
+      <Leaf stamp={mala} frame={frame} delay={0.038} />
+      <Leaf stamp={lima} frame={frame} delay={0.084} />
     </group>
   );
 }

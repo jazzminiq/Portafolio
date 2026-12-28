@@ -16,7 +16,7 @@ import "@fontsource/manrope/latin-600.css";
 import { language } from "./data";
 import "./style.css";
 import "./plates.css";
-import { career, chapters, type Sheet, type Lang } from "./chapters";
+import { chapters, education, experience, type Sheet, type Lang } from "./chapters";
 import { useJourney, coverLength } from "./journey";
 import { Spread, Passages, Closing } from "./Plates";
 const Scene = lazy(() => import("./Scene"));
@@ -103,8 +103,7 @@ function App() {
     };
   }, [loaded, reduced]);
   const end = chapter === items.length;
-  const resume =
-    lang === "es" ? "Trayectoria y formación" : "Career and education";
+  const educationTitle = lang === "es" ? "Formación académica" : "Education";
   function switchLang(code: Lang) {
     history.replaceState(null, "", "/" + code);
     localStorage.setItem("lang", code);
@@ -221,6 +220,7 @@ function App() {
           <Spread
             key={item.art}
             item={item}
+            lang={lang}
             active={chapter === i + 1}
             show={() => open(item.sheet, item.project)}
           />
@@ -319,8 +319,10 @@ function App() {
                 : sheet === "work"
                   ? l.work
                   : sheet === "career"
-                    ? resume
-                    : l.contact}
+                    ? educationTitle
+                    : sheet === "experience"
+                      ? (lang === "es" ? "Experiencia profesional" : "Professional experience")
+                      : l.contact}
           </h2>
           {sheet === "index" && (
             <div className="options">
@@ -351,11 +353,24 @@ function App() {
               </button>
             </>
           )}
-          {sheet === "career" &&
-            career[lang].map(([name, text]) => (
-              <section key={name}>
-                <small>{name}</small>
-                <p>{text}</p>
+          {sheet === "career" && (
+            <ul className="education">
+              {education[lang].map(([program, institution, year]) => (
+                <li key={program}>
+                  <strong>{program}</strong>
+                  <small>{institution} · {year}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+          {sheet === "experience" &&
+            experience[lang].map(({ company, role, highlights }) => (
+              <section key={company}>
+                <small>{company}</small>
+                <p><strong>{role}</strong></p>
+                <ul className="experience-highlights">
+                  {highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                </ul>
               </section>
             ))}
           {sheet === "work" && (

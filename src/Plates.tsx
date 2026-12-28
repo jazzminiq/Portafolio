@@ -1,5 +1,7 @@
-import type { Chapter } from "./chapters";
-import { ArrowRight } from "lucide-react";
+import { useState, type CSSProperties } from "react";
+import { labelInk, limaStops, routeInk, routePaper } from "./lima-map";
+import type { Chapter, Lang } from "./chapters";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 // Coordinates are in the 620 x 349 engraving, registered to actual windows.
 const windows = [
@@ -74,13 +76,48 @@ function Windows() {
   );
 }
 
+const haugPhotos = Array.from({ length: 6 }, (_, index) => `/art/haug/${index + 1}.webp`);
+
+function HaugAlbum({ lang }: { lang: Lang }) {
+  const [photo, setPhoto] = useState(0);
+  const count = haugPhotos.length;
+  const en = lang === "en";
+  const move = (direction: number) => setPhoto((index) => (index + direction + count) % count);
+
+  return (
+    <div className="haug-album" role="group" aria-label={en ? "Haug photo album" : "Álbum de Haug"}>
+      <div className="haug-prints">
+        <img src={haugPhotos[(photo + 1) % count]} className="haug-next-print" alt="" loading="lazy" />
+        <img
+          key={photo}
+          src={haugPhotos[photo]}
+          className="haug-current-print"
+          alt={en ? "Photo from my time at Haug" : "Foto de mi etapa en Haug"}
+          loading="lazy"
+        />
+      </div>
+      <div className="haug-album-controls">
+        <button type="button" onClick={() => move(-1)} aria-label={en ? "Previous photo" : "Foto anterior"}>
+          <ArrowLeft aria-hidden="true" />
+        </button>
+        <span aria-live="polite">{photo + 1} / {count}</span>
+        <button type="button" onClick={() => move(1)} aria-label={en ? "Next photo" : "Siguiente foto"}>
+          <ArrowRight aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Spread({
   item,
   active,
+  lang,
   show,
 }: {
   item: Chapter;
   active: boolean;
+  lang: Lang;
   show: () => void;
 }) {
   return (
@@ -98,17 +135,15 @@ export function Spread({
             transform: "translateX(-" + item.focus + "%)",
           }}
         >
-          <img
-            src={"/art/" + item.art + ".webp"}
-            decoding="async"
-            fetchPriority={item.art === "valle-de-mala" ? "high" : "low"}
-            alt=""
-          />
-          {item.art === "city" && <Windows />}
-          {item.art === "studio" && (
-            <span className="typed">C. Santa Anna</span>
+          {item.art !== "santa" && (
+            <img
+              src={"/art/" + item.art + ".webp"}
+              decoding="async"
+              fetchPriority={item.art === "valle-de-mala" ? "high" : "low"}
+              alt=""
+            />
           )}
-          {item.art === "santa" && <div className="glass" />}
+          {item.art === "city" && <Windows />}
           {item.art === "sunrise" && (
             <svg className="signature" viewBox="0 0 620 349">
               <path
@@ -133,6 +168,7 @@ export function Spread({
           />
         ))}
       </div>
+      {item.art === "santa" && <HaugAlbum lang={lang} />}
       <div className="copy">
         <small>{item.place}</small>
         <h2>{item.heading}</h2>
@@ -156,6 +192,7 @@ function Volume({ digital = false }: { digital?: boolean }) {
         <img alt="" src={digital ? "/art/future.webp" : "/art/studio.webp"} />
       </div>
       <div className="binding">
+        {!digital && <small>Mi camino</small>}
         <span>JV</span>
       </div>
     </div>
@@ -177,11 +214,50 @@ export function Passages() {
       </div>
       <div className="passage atlas" hidden>
         <div className="map">
-          <svg viewBox="0 0 400 225">
-            <image href="/art/atlas.webp" width="400" height="225" />
-            <circle cx="235" cy="97" r="4" fill="#9b1920" stroke="#ffebd1" />
+          <svg viewBox="0 0 800 450">
+            <image href="/art/atlas.webp" width="800" height="450" />
+            {limaStops.slice(1).map((stop, index) => (
+              <g
+                key={stop.name}
+                className="lima-route"
+                style={{ "--start": 0.23 + index * 0.17 } as CSSProperties}
+              >
+                {[8, 4].map((width) => (
+                  <path
+                    key={width}
+                    d={`M${limaStops[index].x} ${limaStops[index].y}L${stop.x} ${stop.y}`}
+                    pathLength="1"
+                    stroke={width === 8 ? routePaper : routeInk}
+                    strokeWidth={width}
+                  />
+                ))}
+              </g>
+            ))}
+            {limaStops.map((stop, index) => (
+              <g
+                key={stop.name}
+                className="lima-stop"
+                transform={`translate(${stop.x} ${stop.y})`}
+                style={{ "--start": 0.17 + index * 0.17 } as CSSProperties}
+              >
+                <path d={stop.building} fill={routePaper} stroke={routeInk} strokeWidth="3" />
+                <text
+                  y="32"
+                  textAnchor="middle"
+                  fontSize="23"
+                  fontStyle="italic"
+                  fontWeight="bold"
+                  fill={labelInk}
+                  stroke={routePaper}
+                  strokeWidth="5"
+                  strokeLinejoin="round"
+                  paintOrder="stroke fill"
+                >
+                  {stop.name}
+                </text>
+              </g>
+            ))}
           </svg>
-          <span>Carrer de Santa Anna</span>
         </div>
       </div>
       <div className="passage vitrine" hidden>

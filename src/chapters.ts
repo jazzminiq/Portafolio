@@ -1,5 +1,5 @@
 import { language } from "./data";
-export type Sheet = "index" | "profile" | "work" | "contact" | "career";
+export type Sheet = "index" | "profile" | "work" | "contact" | "career" | "experience";
 export type Lang = keyof typeof language;
 export type Chapter = {
   art: string;
@@ -28,26 +28,24 @@ export function chapters(lang: Lang): Chapter[] {
     },
     {
       art: "studio",
-      place: en ? "I · Barcelona, 1920s" : "I · Barcelona, años 20",
-      heading: en ? "Where words begin" : "El origen de las palabras",
+      place: "I · Universidad de Lima",
+      heading: en ? "Why I chose communications" : "Cómo elegí Comunicación",
       body: en
-        ? "An old photograph takes me back to a writer’s desk. I studied communications in Lima, where I learned how much a good question can change a story."
-        : "Una fotografía me lleva al escritorio de un escritor. En la Universidad de Lima estudié Comunicación y aprendí cuánto puede cambiar una historia con una buena pregunta.",
+        ? "I chose to study communications at the University of Lima because I loved writing and wanted to become a screenwriter. A course on internal communication audits led me to specialize in corporate communications.\n\nI earned my professional degree with outstanding marks for a communications plan focused on emotional support and disconnecting from work digitally during the pandemic."
+        : "Entré a Comunicación en la Universidad de Lima porque me gustaba escribir y quería ser guionista de cine. Un curso de Auditoría en Comunicación Interna me llevó a especializarme en Comunicación Corporativa.\n\nObtuve mi licenciatura con una calificación sobresaliente por un plan de comunicación centrado en la contención emocional y la desconexión digital durante la pandemia.",
       action: en ? "My education" : "Mi formación",
       sheet: "career",
       focus: 74,
     },
     {
       art: "santa",
-      place: en
-        ? "II · Santa Anna, late 1940s"
-        : "II · Santa Anna, finales de los 40",
-      heading: en ? "Stories that connect us" : "Historias que nos conectan",
+      place: "II · Lima",
+      heading: en ? "Professional experience" : "Experiencia profesional",
       body: en
-        ? "In the Sempere bookshop window I see three chapters of my career. I listened to teams at HAUG, shaped the employee experience at Secure Soft and now lead internal communications at Canvia."
-        : "En la vitrina de los Sempere reconozco tres etapas. En HAUG escuché a los equipos, en Secure Soft diseñé la propuesta de valor al colaborador y en Canvia coordino la comunicación interna.",
-      action: en ? "Explore my career" : "Ver trayectoria",
-      sheet: "career",
+        ? "My first job started with a bus ride to Haug’s site in Lurín. There I learned to communicate with both shop-floor and office teams, and worked with local communities. Lurín was the first stop on my career journey."
+        : "Un bus rumbo a Lurín me llevaba a mi primer trabajo en Haug. Allí aprendí a comunicarme con equipos de planta y de oficina, y trabajé con las comunidades de la zona. Esa fue la primera parada de mi trayectoria.",
+      action: en ? "Explore my experience" : "Ver mi trayectoria",
+      sheet: "experience",
       right: true,
       focus: 28,
     },
@@ -106,41 +104,100 @@ export function chapters(lang: Lang): Chapter[] {
   ];
 }
 
-export const career = {
+type EducationEntry = [
+  program: string,
+  institution: string,
+  year: string,
+];
+
+export const education: Record<Lang, EducationEntry[]> = {
   es: [
-    [
-      "Universidad de Lima",
-      "Licenciatura en Ciencias de la Comunicación. Más adelante estudié experiencia de usuario en Centrum PUCP, gestión estratégica de IA en USIL y diseño estratégico en Colectivo 23.",
-    ],
-    [
-      "HAUG",
-      "Diseñé encuestas de clima y cultura y creé una red de embajadores internos.",
-    ],
-    [
-      "Secure Soft",
-      "Desarrollé la propuesta de valor al colaborador y facilité talleres de Management 3.0.",
-    ],
-    [
-      "Canvia",
-      "Coordino la comunicación interna y lidero iniciativas de cultura y adopción alineadas con los objetivos del negocio.",
-    ],
+    ["Licenciada en Ciencias de la Comunicación", "Universidad de Lima", "2011–2016"],
+    ["PEA en Gestión Estratégica de la Comunicación Corporativa", "Universidad de Lima", "2019–2020"],
+    ["Especialización en User Experience", "Centrum PUCP", "2020"],
+    ["Management 3.0", "Centrum PUCP", "2023"],
+    ["P.E. en Gestión Estratégica de la Inteligencia Artificial", "USIL", "2024"],
+    ["Strategic & Business Design 2026", "Colectivo 23", "2026"],
+    ["Especialización en Cultura y Comunicación Interna en la Estrategia Corporativa", "Universidad de Lima", "2026"],
+    ["Web Development Fundamentals: HTML, CSS y JavaScript", "Universidad de Michigan", "2026"],
   ],
   en: [
-    [
-      "Universidad de Lima",
-      "I earned a degree in Communications and went on to study UX at Centrum PUCP, AI strategy at USIL and strategic design at Colectivo 23.",
-    ],
-    [
-      "HAUG",
-      "I designed workplace culture surveys and built a network of internal ambassadors.",
-    ],
-    [
-      "Secure Soft",
-      "I developed the employee value proposition and facilitated Management 3.0 workshops.",
-    ],
-    [
-      "Canvia",
-      "I coordinate internal communications and lead culture and adoption initiatives aligned with business goals.",
-    ],
+    ["Degree in Communication Sciences", "Universidad de Lima", "2011–2016"],
+    ["Program in Strategic Management of Corporate Communication", "Universidad de Lima", "2019–2020"],
+    ["Specialization in User Experience", "Centrum PUCP", "2020"],
+    ["Management 3.0", "Centrum PUCP", "2023"],
+    ["Program in Strategic Management of Artificial Intelligence", "USIL", "2024"],
+    ["Strategic & Business Design 2026", "Colectivo 23", "2026"],
+    ["Specialization in Culture and Internal Communication in Corporate Strategy", "Universidad de Lima", "2026"],
+    ["Web Development Fundamentals: HTML, CSS and JavaScript", "University of Michigan", "2026"],
+  ],
+};
+
+type ExperienceEntry = {
+  company: string;
+  role: string;
+  highlights: string[];
+};
+
+export const experience: Record<Lang, ExperienceEntry[]> = {
+  es: [
+    {
+      company: "Haug · 2016",
+      role: "Practicante profesional de Comunicación Interna",
+      highlights: [
+        "Preparé un boletín impreso para 1.000 colaboradores y participé en campañas de comunicación para eventos de responsabilidad social.",
+        "Organicé el primer comité de Corresponsales de la Comunicación, un grupo interno para reforzar la cultura en el área administrativa.",
+      ],
+    },
+    {
+      company: "Secure Soft",
+      role: "Analista de Comunicación Interna",
+      highlights: [
+        "Lideré los eventos anuales de Secure Soft y Gtd para un total de 500 personas. Organicé la presentación de resultados en el cine de El Polo, conducida por Damián y el Toyo, y un evento de integración de equipos y reconocimientos.",
+        "Ejecuté una campaña interna para dar a conocer a los colaboradores de Secure Soft la propuesta de valor de Gtd, su empresa matriz.",
+        "Facilité un taller de Management 3.0 para el equipo de Gestión Humana.",
+      ],
+    },
+    {
+      company: "Canvia · 2024–actualidad",
+      role: "Analista Senior de Comunicación Interna → Coordinadora de Comunicación Interna",
+      highlights: [
+        "Facilité la cocreación de la nueva propuesta de valor al empleado con líderes y preparé su campaña interna de lanzamiento.",
+        "Participé en el rediseño de Kanvi Bot como servicio de autoservicio con IA generativa.",
+        "Lideré la Semana DEI y participé en las iniciativas Mujeres en STEM y Values Day.",
+        "Diseñé y lidero una red de 40 embajadores de cultura para impulsar la adopción de iniciativas y recoger comentarios de los equipos.",
+        "Incorporé IA generativa en campañas y procesos de comunicación interna, lo que redujo un 50 % la carga operativa del área.",
+      ],
+    },
+  ],
+  en: [
+    {
+      company: "Haug · 2016",
+      role: "Internal Communications Intern",
+      highlights: [
+        "I produced a print newsletter for 1,000 employees and supported communications campaigns for corporate social responsibility events.",
+        "I organized the first Communications Correspondents committee, an internal group that helped strengthen workplace culture in the administrative team.",
+      ],
+    },
+    {
+      company: "Secure Soft",
+      role: "Internal Communications Analyst",
+      highlights: [
+        "I led annual events for 500 people across Secure Soft and Gtd, including a business results event at the El Polo cinema hosted by Damián y el Toyo, and a team-building and recognition event.",
+        "I ran an internal campaign to introduce the value proposition of Gtd, Secure Soft’s parent company, to Secure Soft employees.",
+        "I facilitated a Management 3.0 workshop for the HR team.",
+      ],
+    },
+    {
+      company: "Canvia · 2024–present",
+      role: "Senior Internal Communications Analyst → Internal Communications Coordinator",
+      highlights: [
+        "I facilitated workshops with leaders to co-create the new employee value proposition and prepared its internal launch campaign.",
+        "I helped redesign Kanvi Bot as an employee self-service tool powered by generative AI.",
+        "I led DEI Week and contributed to the Women in STEM and Values Day initiatives.",
+        "I built and lead a network of 40 culture ambassadors to support adoption of new initiatives and gather feedback from teams.",
+        "I introduced generative AI into campaigns and internal communications workflows, reducing the team's operational workload by 50%.",
+      ],
+    },
   ],
 };
